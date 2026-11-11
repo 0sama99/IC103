@@ -30,7 +30,7 @@
 
   /* ---------- search normalisation (Arabic harakat + letter forms, case-insensitive) ---------- */
   var normCh = function (ch) {
-    if (/[ً-ْـ]/.test(ch)) return "";
+    if (/[ً-ْـٰۖ-ۭ]/.test(ch)) return "";
     if (/[أإآ]/.test(ch)) return "ا";
     if (ch === "ة") return "ه";
     if (ch === "ى") return "ي";
