@@ -11,13 +11,13 @@
     closeAll: "سكّر الكل", points: "نقطة معروضة", pts: "نقطة", noRes: "ما فيه نتائج لـ", tryOther: "جرّب كلمة ثانية.",
     q: "السؤال", of: "من", right: "صح", wrong: "خطأ", next: "السؤال التالي", result: "النتيجة", done: "انتهى الاختبار",
     pct: "نسبتك", reviewWrong: "راجع الأسئلة اللي غلطت فيها", redoWrong: "أعد الأسئلة الخاطئة", restart: "ابدأ من جديد",
-    book: "الكتاب ص", ok: "صح.", no: "خطأ.", tf: ["صح", "خطأ"], keys: ["أ", "ب", "ج", "د", "هـ"], unit: "الوحدة"
+    book: "الكتاب ص", see: "شوف السطر في", fromBook: "من", bookErr: "تعذّر تحميل صورة الكتاب", ok: "صح.", no: "خطأ.", tf: ["صح", "خطأ"], keys: ["أ", "ب", "ج", "د", "هـ"], unit: "الوحدة"
   } : {
     search: "Search the summary…", hlOnly: "Highlighted only", all: "All", allUnits: "All units", openAll: "Open all",
     closeAll: "Close all", points: "points shown", pts: "points", noRes: "No results for", tryOther: "Try another word.",
     q: "Question", of: "of", right: "Correct", wrong: "Wrong", next: "Next question", result: "See result", done: "Quiz finished",
     pct: "Score", reviewWrong: "review the ones you missed", redoWrong: "Redo wrong answers", restart: "Start again",
-    book: "Book p.", ok: "Correct.", no: "Not quite.", tf: ["True", "False"], keys: ["A", "B", "C", "D", "E"], unit: "Unit"
+    book: "Book p.", see: "See the line on", fromBook: "From", bookErr: "Could not load the book image", ok: "Correct.", no: "Not quite.", tf: ["True", "False"], keys: ["A", "B", "C", "D", "E"], unit: "Unit"
   };
   var num = function (n) { return AR ? String(n).replace(/\d/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[d]; }) : String(n); };
   var esc = function (s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
@@ -114,6 +114,31 @@
     chips(); render();
   }
 
+  /* ---------- book line images (book.js, loaded on first use) ---------- */
+  var bookState = 0, bookWait = [];
+  function loadBook(cb) {
+    if (bookState === 2) return cb();
+    bookWait.push(cb);
+    if (bookState === 1) return;
+    bookState = 1;
+    var s = document.createElement("script"); s.src = "book.js";
+    s.onload = function () { bookState = 2; bookWait.splice(0).forEach(function (f) { f(); }); };
+    s.onerror = function () { bookState = 0; bookWait = []; var b = $("bookbtn"); if (b) b.textContent = T.bookErr; };
+    document.head.appendChild(s);
+  }
+  function showBook(key) {
+    var fig = $("bookimg"), btn = $("bookbtn");
+    if (!fig) return;
+    if (!fig.hidden) { fig.hidden = true; btn.setAttribute("aria-expanded", "false"); return; }
+    btn.classList.add("loading");
+    loadBook(function () {
+      btn.classList.remove("loading");
+      var src = window.BOOK && window.BOOK[key];
+      if (!src) { btn.textContent = T.bookErr; return; }
+      fig.querySelector("img").src = src; fig.hidden = false; btn.setAttribute("aria-expanded", "true");
+    });
+  }
+
   /* ================================= QUIZ ================================= */
   function quiz(cfg, groupOf, groups) {
     var filter = "all", deck = [], i = 0, ok = 0, no = 0, wrongs = [], answered = false;
@@ -163,9 +188,13 @@
         b.disabled = true; var t = b.dataset.v;
         if (t === c) b.classList.add("right"); else if (b === btn) b.classList.add("wrong");
       });
-      $("after").innerHTML = '<div class="exp"><span class="verdict ' + (right ? "ok" : "no") + '">' + (right ? T.ok : T.no) + "</span> " + esc(x.e) +
-        (x.p != null ? '<br><span class="pg">' + T.book + num(x.p) + "</span>" : "") +
+      var pg = x.p != null ? (x.img
+        ? '<br><button type="button" class="pg bookbtn" id="bookbtn" aria-expanded="false">📖 ' + T.see + " " + T.book + num(x.p) + "</button>" +
+          '<figure class="bookimg" id="bookimg" hidden><img alt=""><figcaption>' + T.fromBook + " " + T.book + num(x.p) + "</figcaption></figure>"
+        : '<br><span class="pg">' + T.book + num(x.p) + "</span>") : "";
+      $("after").innerHTML = '<div class="exp"><span class="verdict ' + (right ? "ok" : "no") + '">' + (right ? T.ok : T.no) + "</span> " + esc(x.e) + pg +
         '</div><div class="nav"><button class="btn" type="button" id="next">' + (i + 1 < deck.length ? T.next : T.result) + "</button></div>";
+      if (x.img) $("bookbtn").onclick = function () { showBook(x.img); };
       $("next").onclick = function () { i++; render(); };
       $("next").focus({ preventScroll: true });
       stats(); mathPass($("after"));

@@ -89,6 +89,11 @@ mark{background:var(--gold);color:var(--surface);border-radius:3px;padding:0 2px
 .verdict{font-weight:700}
 .verdict.ok{color:var(--ok)} .verdict.no{color:var(--bad)}
 .pg{display:inline-block;margin-top:6px;font-size:.82rem;color:var(--gold);font-weight:600}
+.bookbtn{font:inherit;font-size:.82rem;font-weight:600;color:var(--gold);background:transparent;border:1.5px solid var(--gold);border-radius:999px;padding:3px 12px;cursor:pointer}
+.bookbtn.loading{opacity:.6}
+.bookimg{margin:10px 0 0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+.bookimg img{display:block;width:100%;height:auto}
+.bookimg figcaption{font-size:.75rem;color:var(--muted);background:var(--bg);padding:4px 10px}
 .nav{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
 .btn{font:inherit;font-weight:600;border:none;border-radius:10px;padding:10px 20px;cursor:pointer;background:var(--accent);color:var(--surface)}
 .btn.ghost{background:transparent;color:var(--accent);border:1.5px solid var(--accent)}
@@ -99,6 +104,10 @@ mark{background:var(--gold);color:var(--surface);border-radius:3px;padding:0 2px
 .result .nav{justify-content:center}
 .foot{font-size:.82rem;color:var(--muted)}
 .foot a{color:var(--accent)}
-.sig{text-align:center;font-size:.88rem;color:var(--muted);margin:8px 0 0;border-top:1px solid var(--line);padding-top:12px}
+.sig{text-align:center;font-size:.88rem;color:var(--muted);margin:8px 0 0;border-top:1px solid var(--line);padding-top:12px;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px}
+.contact{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-weight:600;font-size:.85rem;color:var(--accent);border:1.5px solid var(--accent);border-radius:999px;padding:5px 14px}
+.contact:hover{background:var(--accent);color:var(--surface)}
+.contact.icon{width:36px;height:36px;padding:0;justify-content:center}
+.contact.icon svg{width:18px;height:18px}
 .katex{font-size:1.05em}
 @media (prefers-reduced-motion: reduce){.chev,.fill{transition:none}}
